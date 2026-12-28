@@ -12,7 +12,7 @@ BreakBeforeBraces: Allman
 
 # ========== 类访问修饰符缩进配置 ==========
 AccessModifierOffset: -4
-IndentAccessModifiers: true
+IndentAccessModifiers: false
 # ====================================
 
 # 指针和引用配置
