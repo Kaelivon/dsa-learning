@@ -9,50 +9,49 @@
 #include <memory>
 #include <new>
 #include <print>
-#include <stack>
 #include <queue>
+#include <stack>
 #include <utility>
 
 template <typename Elem>
 class BinTree
 {
-    public:
-        // 构造函数设计为内联以提高性能，避免函数调用开销
-        BinTree();
-        BinTree(const Elem& rx);
-    public:
-        // 遍历方法提供多种实现，递归版本简单但有栈深度限制，迭代版本更安全
-        void prePrint() const;
-        bool isEmpty() const;
-        BinNode<Elem>* find(const Elem& x) const;
-        // 插入方法指定父节点和左右位置，便于精确控制树结构
-        bool insert(const Elem& x, const int lorr, const Elem& value);
-        void print() const;
-        void inprint() const;
-        // 层序遍历使用队列，符合 BFS 思想
-        void levelOrderTraversal() const;
-        int count() const;
-        BinNode<Elem>* get_root() const;
-        // make_node 使用 nothrow 以防内存分配失败时抛异常
-        BinNode<Elem>* make_node() noexcept;
-        void root_reset(BinNode<Elem>* p) noexcept;
-        BinNode<Elem>* get_root_release() noexcept;
-        void root_move(std::unique_ptr<BinNode<Elem>>& ptr) noexcept;
-
-    private:
-        // 私有方法封装递归逻辑，隐藏实现细节
-        void rprePrint(BinNode<Elem>* pr) const;
-        BinNode<Elem>* rfind(const Elem& x, BinNode<Elem>* pr) const;
-        void rprint(BinNode<Elem>* pr, const int depth) const;
-        void rinprint(BinNode<Elem>* pr) const;
-        void ipreprint(BinNode<Elem>* pr) const;
-        void ipostPrint(BinNode<Elem>* pr) const;
-        // 叶子计数使用迭代栈实现，避免递归深度问题
-        int countLeaves(BinNode<Elem>* pr) const;
-
-    private:
-        // 使用 unique_ptr 自动管理根节点内存，无需手动 delete
-        std::unique_ptr<BinNode<Elem>> m_root;
+public:
+    // 构造函数设计为内联以提高性能，避免函数调用开销
+    BinTree();
+    BinTree(const Elem& rx);
+public:
+    // 遍历方法提供多种实现，递归版本简单但有栈深度限制，迭代版本更安全
+    void prePrint() const;
+    bool isEmpty() const;
+    BinNode<Elem>* find(const Elem& x) const;
+    // 插入方法指定父节点和左右位置，便于精确控制树结构
+    bool insert(const Elem& x, const int lorr, const Elem& value);
+    void print() const;
+    void inprint() const;
+    // 层序遍历使用队列，符合 BFS 思想
+    void levelOrderTraversal() const;
+    int count() const;
+    BinNode<Elem>* get_root() const;
+    // make_node 使用 nothrow 以防内存分配失败时抛异常
+    BinNode<Elem>* make_node() noexcept;
+    void root_reset(BinNode<Elem>* p) noexcept;
+    BinNode<Elem>* get_root_release() noexcept;
+    void root_move(std::unique_ptr<BinNode<Elem>>& ptr) noexcept;
+    std::unique_ptr<BinNode<Elem>>& root_ref() noexcept;
+private:
+    // 私有方法封装递归逻辑，隐藏实现细节
+    void rprePrint(BinNode<Elem>* pr) const;
+    BinNode<Elem>* rfind(const Elem& x, BinNode<Elem>* pr) const;
+    void rprint(BinNode<Elem>* pr, const int depth) const;
+    void rinprint(BinNode<Elem>* pr) const;
+    void ipreprint(BinNode<Elem>* pr) const;
+    void ipostPrint(BinNode<Elem>* pr) const;
+    // 叶子计数使用迭代栈实现，避免递归深度问题
+    int countLeaves(BinNode<Elem>* pr) const;
+private:
+    // 使用 unique_ptr 自动管理根节点内存，无需手动 delete
+    std::unique_ptr<BinNode<Elem>> m_root;
 };
 
 template <typename Elem>
@@ -65,10 +64,10 @@ template <typename Elem>
 inline BinTree<Elem>::BinTree(const Elem& rx)  //  : m_count(1)
 {
     // 使用 nothrow new 避免构造失败时抛异常，适合学习和测试环境
-    m_root.reset(new(std::nothrow) BinNode<Elem>);
+    m_root.reset(new (std::nothrow) BinNode<Elem>);
     if (m_root)
     {
-        m_root -> data = rx;
+        m_root->data = rx;
         // 注释掉计数器，因为当前实现不维护节点数量
     }
 }
@@ -110,13 +109,13 @@ inline bool BinTree<Elem>::insert(const Elem& x, const int lorr, const Elem& val
         {
             case 0:  // 左插入
             {
-                if (!found -> left)
+                if (!found->left)
                 {
                     // 使用 make_node 统一节点创建逻辑
-                    found -> left.reset(make_node());
-                    if (found -> left)
+                    found->left.reset(make_node());
+                    if (found->left)
                     {
-                        found -> left -> data = value;
+                        found->left->data = value;
                     }
                     else
                     {
@@ -132,12 +131,12 @@ inline bool BinTree<Elem>::insert(const Elem& x, const int lorr, const Elem& val
             }
             case 1:  // 右插入
             {
-                if (!found -> right)
+                if (!found->right)
                 {
-                    found -> right.reset(make_node());
-                    if (found -> right)
+                    found->right.reset(make_node());
+                    if (found->right)
                     {
-                        found -> right -> data = value;
+                        found->right->data = value;
                     }
                     else
                     {
@@ -240,14 +239,14 @@ inline void BinTree<Elem>::levelOrderTraversal() const
     {
         BinNode<Elem>* temp = q.front();
         q.pop();
-        std::print("{} ", temp -> data);
-        if (temp -> left)
+        std::print("{} ", temp->data);
+        if (temp->left)
         {
-            q.push(temp -> left.get());
+            q.push(temp->left.get());
         }
-        if (temp -> right)
+        if (temp->right)
         {
-            q.push(temp -> right.get());
+            q.push(temp->right.get());
         }
     }
     std::println();
@@ -289,21 +288,27 @@ inline void BinTree<Elem>::root_move(std::unique_ptr<BinNode<Elem>>& ptr) noexce
 }
 
 template <typename Elem>
+inline std::unique_ptr<BinNode<Elem>>& BinTree<Elem>::root_ref() noexcept
+{
+    return m_root;
+}
+
+template <typename Elem>
 inline void BinTree<Elem>::rprePrint(BinNode<Elem>* pr) const
 {
     // 递归前序遍历，简单直观但有栈溢出风险
     if (pr)
     {
-        std::print("{} ", pr -> data);
-        rprePrint(pr -> left.get());
-        rprePrint(pr -> right.get());
+        std::print("{} ", pr->data);
+        rprePrint(pr->left.get());
+        rprePrint(pr->right.get());
     }
 }
 
 template <typename Elem>
 inline BinNode<Elem>* BinTree<Elem>::make_node() noexcept
 {
-    return new(std::nothrow) BinNode<Elem>;
+    return new (std::nothrow) BinNode<Elem>;
 }
 
 template <typename Elem>
@@ -312,10 +317,10 @@ inline BinNode<Elem>* BinTree<Elem>::rfind(const Elem& x, BinNode<Elem>* pr) con
     // 递归查找，优先左子树再右子树，符合一般搜索习惯
     if (pr)
     {
-        if (pr -> data != x)
+        if (pr->data != x)
         {
-            BinNode<Elem>* found = rfind(x, pr -> left.get());
-            pr = found ? found : rfind(x, pr -> right.get());
+            BinNode<Elem>* found = rfind(x, pr->left.get());
+            pr = found ? found : rfind(x, pr->right.get());
         }
     }
     return pr;
@@ -331,9 +336,9 @@ inline void BinTree<Elem>::rprint(BinNode<Elem>* pr, const int depth) const
     }
     if (pr)
     {
-        std::println("{}", pr -> data);
-        rprint(pr -> left.get(), depth + 1);
-        rprint(pr -> right.get(), depth + 1);
+        std::println("{}", pr->data);
+        rprint(pr->left.get(), depth + 1);
+        rprint(pr->right.get(), depth + 1);
     }
     else
     {
@@ -349,9 +354,9 @@ inline void BinTree<Elem>::rinprint(BinNode<Elem>* pr) const
     {
         return;
     }
-    rinprint(pr -> left.get());
-    std::print("{} ", pr -> data);
-    rinprint(pr -> right.get());
+    rinprint(pr->left.get());
+    std::print("{} ", pr->data);
+    rinprint(pr->right.get());
 }
 
 template <typename Elem>
@@ -366,13 +371,13 @@ inline void BinTree<Elem>::ipreprint(BinNode<Elem>* pr) const
     while (pr)
     {
         st.push(pr);
-        pr = pr -> left.get();
+        pr = pr->left.get();
         while (!pr && !st.empty())
         {
             pr = st.top();
             st.pop();
-            std::print("{} ", pr -> data);
-            pr = pr -> right.get();
+            std::print("{} ", pr->data);
+            pr = pr->right.get();
         }
     }
 }
@@ -392,18 +397,18 @@ inline void BinTree<Elem>::ipostPrint(BinNode<Elem>* pr) const
         if (pr)
         {
             st.push(pr);
-            pr = pr -> left.get();
+            pr = pr->left.get();
         }
         else
         {
             BinNode<Elem>* temp = st.top();
-            if (temp -> right && temp -> right.get() != last_visited)
+            if (temp->right && temp->right.get() != last_visited)
             {
-                pr = temp -> right.get();
+                pr = temp->right.get();
             }
             else
             {
-                std::print("{} ", temp -> data);
+                std::print("{} ", temp->data);
                 last_visited = temp;
                 st.pop();
                 pr = nullptr;
@@ -434,18 +439,18 @@ inline int BinTree<Elem>::countLeaves(BinNode<Elem>* pr) const
     {
         BinNode<Elem>* current = bt.top();
         bt.pop();
-        if (!current -> left && !current -> right)
+        if (!current->left && !current->right)
         {
             result++;
             continue;
         }
-        if (current -> right)
+        if (current->right)
         {
-            bt.push(current -> right.get());
+            bt.push(current->right.get());
         }
-        if (current -> left)
+        if (current->left)
         {
-            bt.push(current -> left.get());
+            bt.push(current->left.get());
         }
     }
     return result;

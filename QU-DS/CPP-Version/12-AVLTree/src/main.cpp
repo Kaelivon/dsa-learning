@@ -17,7 +17,7 @@ int main()
     AVLTree<int> avl(bst);
 
     // 测试插入操作
-    std::vector<int> insert_values = {10, 5, 15, 3, 7, 12, 18, 1, 9};
+    std::vector<int> insert_values = {10, 30, 20, 25, 27};
     std::println("插入值: {}", insert_values);
     for (int val : insert_values)
     {
